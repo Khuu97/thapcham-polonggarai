@@ -4,111 +4,166 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Tháp Po Klong Garai 3D</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 2l3 7h-6zM11 10h10l2 7H9zM7 18h18l2 12H5z' fill='%23b4532a'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23b4532a'/><path d='M16 5l2 4h-4zM12 10h8l1.5 5h-11zM9 16h14l1 11H8z' fill='%23fff'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --brick:#b4532a; --ink:#2b2118; --paper:#fffaf3; --line:#e6d6c2; --accent:#1f8a5b; }
-  * { box-sizing: border-box; }
-  html, body { margin:0; height:100%; overflow:hidden; font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:#dfe9f2; }
+  :root { --ink:#1f1813; --muted:#7b6b5d; --panel:rgba(255,252,247,.93); --line:#eadfd1; --brick:#b4532a; --brick-d:#8e3f1f; --soft:#f6ece1; --shadow:0 10px 30px rgba(40,25,15,.16); }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; font-family:"Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:#dfe8ef; -webkit-font-smoothing:antialiased; }
+  button { font-family:inherit; }
   #c { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; }
-  #labels { position:fixed; inset:0; pointer-events:none; overflow:hidden; }
-  .lbl { position:absolute; left:0; top:0; pointer-events:auto; cursor:pointer; white-space:nowrap;
-    font: 600 14px/1 inherit; font-family:inherit; padding:6px 10px; border-radius:999px; border:1px solid rgba(43,33,24,.15);
-    background:rgba(255,250,243,.92); color:var(--ink); box-shadow:0 2px 8px rgba(0,0,0,.15); }
-  .lbl::after { content:""; position:absolute; left:50%; bottom:-7px; width:2px; height:7px; background:rgba(43,33,24,.45); }
-  .lbl:hover { background:#fff; border-color:var(--brick); }
+  #labels { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:2; }
+  .glass { background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
 
-  .title { position:fixed; left:16px; top:14px; background:rgba(255,250,243,.93); border:1px solid var(--line); border-radius:14px; padding:10px 16px; box-shadow:0 4px 18px rgba(0,0,0,.08); max-width:calc(100% - 32px); }
-  .title h1 { margin:0; font-size:22px; color:var(--brick); letter-spacing:.2px; }
-  .title p { margin:2px 0 0; font-size:13.5px; opacity:.75; }
-  .topr { position:fixed; right:16px; top:14px; display:flex; gap:8px; }
+  /* đầu trang */
+  .brand { position:fixed; left:16px; top:14px; display:flex; align-items:center; gap:12px; padding:10px 16px 10px 10px; border-radius:16px; z-index:4; }
+  .brand .logo { width:40px; height:40px; border-radius:11px; background:var(--brick); display:grid; place-items:center; flex:none; }
+  .brand h1 { margin:0; font-size:19px; line-height:1.15; font-weight:700; letter-spacing:-.2px; }
+  .brand p { margin:2px 0 0; font-size:12.5px; color:var(--muted); }
+  .topr { position:fixed; right:16px; top:14px; display:flex; gap:8px; z-index:4; }
+  .ib { display:inline-flex; align-items:center; gap:7px; height:42px; padding:0 14px; border-radius:12px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font-size:14px; font-weight:600; cursor:pointer; box-shadow:var(--shadow); backdrop-filter:blur(10px); }
+  .ib:hover { border-color:#d7b9a0; } .ib svg { width:18px; height:18px; }
 
-  button.b { font-family:inherit; font-size:15px; font-weight:600; border:1px solid var(--line); background:var(--paper); color:var(--ink);
-    padding:10px 14px; border-radius:12px; cursor:pointer; box-shadow:0 2px 10px rgba(0,0,0,.08); min-height:44px; }
-  button.b:hover { border-color:var(--brick); }
-  button.b.main { background:var(--brick); color:#fff; border-color:var(--brick); }
-  button.b.on { outline:2px solid var(--accent); outline-offset:-2px; }
+  /* bảng cấu tạo */
+  .panel { position:fixed; left:16px; top:86px; bottom:100px; width:290px; border-radius:16px; display:flex; flex-direction:column; z-index:4; overflow:hidden; transition:transform .25s, opacity .25s; }
+  body.nolist .panel { transform:translateX(-310px); opacity:0; pointer-events:none; }
+  .panel header { display:flex; align-items:center; justify-content:space-between; padding:14px 14px 8px 16px; }
+  .panel h2 { margin:0; font-size:15px; font-weight:700; }
+  .panel h2 small { display:block; font-weight:500; font-size:12px; color:var(--muted); margin-top:2px; }
+  .panel .scroll { overflow:auto; padding:0 8px 12px; }
+  .panel h4 { margin:12px 8px 4px; font-size:12px; font-weight:600; color:var(--muted); }
+  .plist { list-style:none; margin:0; padding:0; }
+  .plist li { display:flex; gap:10px; align-items:flex-start; padding:8px; border-radius:10px; cursor:pointer; }
+  .plist li:hover { background:var(--soft); }
+  .plist li.on { background:#f3dfcf; }
+  .plist .n { width:24px; height:24px; flex:none; border-radius:7px; background:#fff; border:1px solid var(--line); display:grid; place-items:center; font-size:12px; font-weight:700; color:var(--brick); }
+  .plist li.on .n { background:var(--brick); color:#fff; border-color:var(--brick); }
+  .plist .t b { display:block; font-size:14px; font-weight:600; line-height:1.3; }
+  .plist .t small { display:block; font-size:12.5px; color:var(--muted); line-height:1.35; margin-top:1px; }
+  .collapse { width:30px; height:30px; border-radius:9px; border:1px solid var(--line); background:#fff; cursor:pointer; display:grid; place-items:center; }
+  .reopen { position:fixed; left:16px; top:86px; z-index:3; display:none; }
+  body.nolist .reopen { display:inline-flex; }
 
-  .bar { position:fixed; left:50%; bottom:14px; transform:translateX(-50%); display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center;
-    background:rgba(255,250,243,.95); border:1px solid var(--line); border-radius:16px; padding:10px 12px; box-shadow:0 6px 24px rgba(0,0,0,.12); width:max-content; max-width:calc(100% - 20px); }
-  .slider { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; }
-  .slider input { width:170px; accent-color:var(--brick); height:28px; }
-  .hint { position:fixed; left:16px; top:92px; font-size:12.5px; opacity:.7; background:rgba(255,255,255,.7); padding:6px 10px; border-radius:10px; }
+  /* thanh công cụ */
+  .dock { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); width:max-content; display:flex; align-items:center; gap:6px; padding:8px; border-radius:18px; z-index:4; max-width:calc(100% - 20px); flex-wrap:wrap; justify-content:center; }
+  .seg { display:flex; background:#efe4d7; border-radius:12px; padding:3px; }
+  .seg button { border:0; background:none; height:36px; padding:0 14px; border-radius:9px; font-size:14px; font-weight:600; color:var(--muted); cursor:pointer; }
+  .seg button.on { background:#fff; color:var(--brick-d); box-shadow:0 1px 4px rgba(0,0,0,.12); }
+  .range { display:flex; align-items:center; padding:0 8px; }
+  .range input { -webkit-appearance:none; appearance:none; width:150px; height:6px; border-radius:6px; background:linear-gradient(var(--brick),var(--brick)) 0/var(--v,0%) 100% no-repeat, #e3d6c7; outline:none; }
+  .range input::-webkit-slider-thumb { -webkit-appearance:none; width:20px; height:20px; border-radius:50%; background:#fff; border:3px solid var(--brick); cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.25); }
+  .range input::-moz-range-thumb { width:16px; height:16px; border-radius:50%; background:#fff; border:3px solid var(--brick); cursor:pointer; }
+  .sep { width:1px; height:28px; background:var(--line); margin:0 4px; }
+  .tb { display:inline-flex; align-items:center; gap:6px; height:42px; padding:0 12px; border:0; border-radius:12px; background:none; font-size:13.5px; font-weight:600; color:var(--ink); cursor:pointer; }
+  .tb:hover { background:var(--soft); }
+  .tb.on { background:#f3dfcf; color:var(--brick-d); }
+  .tb svg { width:19px; height:19px; flex:none; }
+  .tb span { color:var(--muted); font-weight:500; }
+  #btnList { display:none; }
 
-  .pin { position:fixed; left:0; top:0; z-index:3; border:0; background:none; padding:0; cursor:pointer; display:flex; align-items:center; gap:6px; font-family:inherit; margin:-11px 0 0 -11px; }
-  .pin span { width:22px; height:22px; border-radius:50%; background:#fff; border:3px solid var(--brick); box-shadow:0 0 0 4px rgba(180,83,42,.25), 0 2px 6px rgba(0,0,0,.3); flex:none; }
-  .pin span::after { content:"i"; display:block; text-align:center; font:700 12px/16px Georgia, serif; color:var(--brick); }
-  .pin.active span { background:var(--brick); } .pin.active span::after { color:#fff; }
-  .pin b { display:none; font-size:13px; font-weight:600; background:rgba(255,250,243,.94); color:var(--ink); padding:4px 8px; border-radius:999px; white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,.15); }
+  /* nhãn, chấm thông tin, bảng thông tin */
+  .lbl { position:absolute; left:0; top:0; pointer-events:auto; cursor:pointer; white-space:nowrap; display:flex; align-items:center; gap:6px;
+    font:600 13px/1 inherit; font-family:inherit; padding:5px 10px 5px 5px; border-radius:999px; border:1px solid var(--line); background:rgba(255,252,247,.95); color:var(--ink); box-shadow:0 3px 10px rgba(0,0,0,.15); }
+  .lbl i { font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--brick); color:#fff; display:grid; place-items:center; font-size:11px; }
+  .lbl::after { content:""; position:absolute; left:50%; bottom:-7px; width:2px; height:7px; background:rgba(31,24,19,.45); }
+  .pin { position:absolute; left:0; top:0; pointer-events:auto; border:0; background:none; padding:0; cursor:pointer; display:flex; align-items:center; gap:6px; margin:-13px 0 0 -13px; }
+  .pin span { width:26px; height:26px; border-radius:50%; background:#fff; border:2.5px solid var(--brick); color:var(--brick); font-size:11.5px; font-weight:700; display:grid; place-items:center; box-shadow:0 0 0 5px rgba(180,83,42,.22), 0 2px 6px rgba(0,0,0,.3); animation:pulse 2.4s infinite; }
+  @keyframes pulse { 50% { box-shadow:0 0 0 9px rgba(180,83,42,.08), 0 2px 6px rgba(0,0,0,.3); } }
+  .pin.active span { background:var(--brick); color:#fff; }
+  .pin b { display:none; font-size:13px; font-weight:600; background:rgba(255,252,247,.95); color:var(--ink); padding:5px 9px; border-radius:999px; white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,.15); }
   .pin.named b, .pin:hover b { display:block; }
-  #callout { position:fixed; left:0; top:0; width:300px; max-width:calc(100vw - 20px); background:#fff; border-radius:14px; padding:12px 14px 10px;
-    border-top:4px solid var(--brick); box-shadow:0 10px 30px rgba(0,0,0,.25); opacity:0; pointer-events:none; transition:opacity .18s; z-index:5; }
+  #callout { position:fixed; left:0; top:0; width:310px; max-width:calc(100vw - 20px); background:#fff; border-radius:14px; padding:14px 16px 10px; border:1px solid var(--line);
+    box-shadow:0 14px 40px rgba(40,25,15,.25); opacity:0; pointer-events:none; transition:opacity .18s; z-index:6; }
   #callout.show { opacity:1; pointer-events:auto; }
-  #callout::after { content:""; position:absolute; left:var(--ax,50%); bottom:-9px; width:16px; height:16px; background:#fff; transform:translateX(-50%) rotate(45deg); box-shadow:3px 3px 6px rgba(0,0,0,.08); }
-  #callout.below::after { bottom:auto; top:-9px; background:var(--brick); }
-  #callout h3 { margin:0 30px 4px 0; font-size:17px; color:var(--brick); }
-  #callout p { margin:0; font-size:15px; line-height:1.5; }
-  #callout .more { display:none; margin-top:6px; padding-top:6px; border-top:1px dashed var(--line); font-size:14.5px; }
+  #callout::after { content:""; position:absolute; left:var(--ax,50%); bottom:-8px; width:14px; height:14px; background:#fff; border-right:1px solid var(--line); border-bottom:1px solid var(--line); transform:translateX(-50%) rotate(45deg); }
+  #callout.below::after { bottom:auto; top:-8px; transform:translateX(-50%) rotate(225deg); }
+  #callout .hd { display:flex; align-items:center; gap:9px; margin-right:30px; }
+  #callout .no { width:26px; height:26px; border-radius:8px; background:var(--brick); color:#fff; font-size:12.5px; font-weight:700; display:grid; place-items:center; flex:none; }
+  #callout h3 { margin:0; font-size:17px; font-weight:700; color:var(--ink); }
+  #callout p { margin:8px 0 0; font-size:15px; line-height:1.5; }
+  #callout .more { display:none; padding-top:8px; border-top:1px dashed var(--line); font-size:14.5px; color:#3a2f27; }
   #callout.open .more { display:block; }
-  #callout .toggle { margin-top:6px; border:0; background:none; color:#7a3a1c; font:600 13.5px inherit; font-family:inherit; cursor:pointer; padding:4px 0; }
+  #callout .toggle { margin-top:6px; border:0; background:none; color:var(--brick-d); font-size:13.5px; font-weight:600; cursor:pointer; padding:4px 0; }
   #callout .toggle::before { content:"Xem thêm ▾"; } #callout.open .toggle::before { content:"Thu gọn ▴"; }
-  #callout .x, .overlay .x { position:absolute; right:8px; top:8px; width:30px; height:30px; border:0; border-radius:50%; background:#f3ebe1; font-size:15px; cursor:pointer; }
+  #callout .x, .overlay .x { position:absolute; right:10px; top:10px; width:30px; height:30px; border:0; border-radius:9px; background:var(--soft); font-size:14px; cursor:pointer; }
+  .hint { position:fixed; right:16px; top:70px; font-size:12.5px; color:var(--muted); background:rgba(255,252,247,.8); padding:7px 11px; border-radius:10px; z-index:3; max-width:260px; }
+
   .overlay { position:fixed; inset:0; background:rgba(30,20,10,.45); display:none; align-items:center; justify-content:center; z-index:10; padding:14px; }
   .overlay.show { display:flex; }
-  .panel { position:relative; background:var(--paper); border-radius:18px; max-width:760px; width:100%; max-height:88vh; overflow:auto; padding:24px 26px; box-shadow:0 20px 60px rgba(0,0,0,.3); }
-  .panel h2 { margin:0 0 4px; color:var(--brick); font-size:24px; }
-  .panel h4 { margin:18px 0 6px; font-size:16.5px; }
-  .panel p, .panel li { font-size:15.5px; line-height:1.6; margin:4px 0; }
-  .panel ul { padding-left:20px; margin:4px 0; }
-  .panel table { border-collapse:collapse; width:100%; font-size:15px; margin-top:6px; }
-  .panel td, .panel th { border:1px solid var(--line); padding:6px 8px; text-align:left; }
-  .panel th { background:#f5e9db; }
-  .panel .src { font-size:13.5px; }
-  .panel .src a { color:#7a3a1c; word-break:break-word; }
+  .panel2 { position:relative; background:#fffcf8; border-radius:18px; max-width:760px; width:100%; max-height:88vh; overflow:auto; padding:26px 28px; box-shadow:0 20px 60px rgba(0,0,0,.3); }
+  .panel2 h2 { margin:0 0 6px; color:var(--brick-d); font-size:24px; }
+  .panel2 h4 { margin:18px 0 6px; font-size:16px; }
+  .panel2 p, .panel2 li { font-size:15.5px; line-height:1.6; margin:4px 0; }
+  .panel2 ul { padding-left:20px; margin:4px 0; }
+  .panel2 table { border-collapse:collapse; width:100%; font-size:15px; margin-top:6px; }
+  .panel2 td, .panel2 th { border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; }
+  .panel2 th { background:var(--soft); }
+  .panel2 .src { font-size:13.5px; } .panel2 .src a { color:var(--brick-d); word-break:break-word; }
   .note { background:#fff3d6; border-left:4px solid #e0a52e; padding:8px 12px; border-radius:8px; font-size:14.5px; }
 
-  #loading { position:fixed; inset:0; background:#eef3f7; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; z-index:20; transition:opacity .5s; }
+  #loading { position:fixed; inset:0; background:#f3ede6; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; z-index:20; transition:opacity .5s; }
   #loading.hide { opacity:0; pointer-events:none; }
-  .track { width:240px; height:8px; border-radius:8px; background:#d9e2ea; overflow:hidden; }
+  .track { width:260px; height:6px; border-radius:6px; background:#e4d8ca; overflow:hidden; }
   #loadbar { height:100%; width:0; background:var(--brick); transition:width .2s; }
 
-  @media (max-width:760px) {
-    .title { padding:8px 12px; } .title h1 { font-size:18px; } .title p { display:none; }
-    .topr { top:auto; bottom:auto; right:10px; top:70px; flex-direction:column; }
-    .topr button.b { padding:8px 10px; font-size:13px; }
-    .bar { gap:6px; padding:8px; } .slider input { width:120px; }
-    button.b { font-size:13.5px; padding:8px 10px; }
-    .hint { display:none; } #btnQuality { display:none; }
-    .lbl { font-size:12px; padding:5px 8px; }
+  @media (max-width:900px) {
+    .panel { top:auto; left:8px; right:8px; bottom:150px; width:auto; max-height:52vh; transform:translateY(120%); opacity:0; pointer-events:none; }
+    body.sheet-open .panel { transform:none; opacity:1; pointer-events:auto; }
+    .collapse, .reopen, body.nolist .reopen { display:none; }
+    #btnList { display:inline-flex; }
+    .hint { display:none; }
   }
+  @media (max-width:600px) {
+    .brand { left:8px; top:8px; padding:7px 12px 7px 7px; } .brand .logo { width:32px; height:32px; } .brand h1 { font-size:16px; } .brand p { display:none; }
+    .topr { right:8px; top:8px; } .ib { height:40px; padding:0 10px; } .ib em { display:none; }
+    .dock { bottom:8px; gap:2px; padding:6px; } .range input { width:110px; } .tb { padding:0 9px; font-size:12.5px; } .tb .lb { display:none; } .sep { display:none; } #btnQuality { display:none; }
+    #callout { width:calc(100vw - 20px); }
+  }
+  @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="labels"></div>
 
-<div class="title">
-  <h1>Tháp Po Klong Garai</h1>
-  <p>Tháp chính (Kalan) · đồi Trầu, Khánh Hòa · cuối thế kỷ XIII – đầu XIV</p>
+<div class="brand glass">
+  <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l1.6 3h-3.2zM9 6h6l1.2 4H7.8zM6.5 11h11l1 10h-13z"/></svg></div>
+  <div><h1>Tháp Po Klong Garai</h1><p>Mô hình 3D tương tác · Tháp chính (Kalan) · Đồi Trầu, Khánh Hòa</p></div>
 </div>
 <div class="topr">
-  <button class="b" id="btnInfo">ⓘ Giới thiệu</button>
-  <button class="b" id="btnFull">⛶ Toàn màn hình</button>
+  <button class="ib" id="btnInfo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><em>Giới thiệu</em></button>
+  <button class="ib" id="btnFull" aria-label="Toàn màn hình"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><em>Toàn màn hình</em></button>
 </div>
 
-<div class="bar">
-  <button class="b main" id="btnExplode">Tháo rời</button>
-  <label class="slider">Độ tách <input id="explode" type="range" min="0" max="100" value="0"></label>
-  <button class="b" id="btnInside">Xem bên trong</button>
-  <button class="b" id="btnLabels">Nhãn</button>
-  <button class="b" id="btnHome">Góc nhìn ban đầu</button>
-  <button class="b" id="btnQuality">Chất lượng</button>
-</div>
-<div class="hint">Kéo để xoay · Cuộn / chụm 2 ngón để phóng to · Bấm vào bộ phận hoặc chấm ⓘ để xem tên và thông tin</div>
+<aside class="panel glass">
+  <header><h2>Cấu tạo tháp<small>Bấm để xem từng bộ phận</small></h2>
+    <button class="collapse" id="btnCollapse" aria-label="Thu gọn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 6l-6 6 6 6"/></svg></button></header>
+  <div class="scroll">
+    <ul class="plist" id="plist"></ul>
+    <h4>Trong lòng tháp</h4>
+    <ul class="plist" id="plist2"></ul>
+  </div>
+</aside>
+<button class="ib reopen" onclick="document.body.classList.remove('nolist')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Cấu tạo tháp</button>
 
-<div id="callout"><button class="x" aria-label="Đóng">✕</button><h3></h3><p class="tt"></p><p class="more"></p><button class="toggle"></button></div>
+<div class="dock glass">
+  <button class="tb" id="btnList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Bộ phận</button>
+  <div class="seg"><button id="segA" class="on">Nguyên khối</button><button id="segB">Tháo rời</button></div>
+  <div class="range"><input id="explode" type="range" min="0" max="100" value="0" aria-label="Độ tách"></div>
+  <div class="sep"></div>
+  <button class="tb" id="btnGhost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" stroke-dasharray="3 2"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><b class="lb">Trong suốt</b></button>
+  <button class="tb" id="btnLabels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l8-8h8v8l-8 8z"/><circle cx="15" cy="9" r="1.5"/></svg><b class="lb">Nhãn</b></button>
+  <button class="tb" id="btnInside"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M10 21v-6h4v6"/></svg><b class="lb">Bên trong</b></button>
+  <button class="tb" id="btnHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><b class="lb">Góc ban đầu</b></button>
+  <button class="tb" id="btnQuality"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18l4-6 4 4 4-8 4 10"/></svg><b class="lb">Chất lượng</b> <span>Cao</span></button>
+</div>
+<div class="hint">Kéo để xoay · cuộn để phóng to · bấm vào tháp hoặc chấm số để xem thông tin</div>
+
+<div id="callout"><button class="x" aria-label="Đóng">✕</button><div class="hd"><span class="no"></span><h3></h3></div><p class="tt"></p><p class="more"></p><button class="toggle"></button></div>
 
 <div class="overlay" id="intro">
-  <div class="panel">
+  <div class="panel2">
     <button class="x" data-close aria-label="Đóng">✕</button>
     <h2>Quần thể tháp Po Klong Garai</h2>
     <p>Nằm trên đỉnh đồi Trầu, phường Đô Vinh, tỉnh Khánh Hòa (trước đây thuộc Ninh Thuận). Tháp do vua Jaya Simhavarman III (sử Việt gọi là Chế Mân) cho xây vào cuối thế kỷ XIII – đầu thế kỷ XIV, ban đầu thờ thần Shiva; từ sau thế kỷ XV, người Chăm thờ vua Po Klong Garai – vị vua có công làm thủy lợi, phát triển nông nghiệp. Di tích quốc gia đặc biệt năm 2016.</p>
@@ -116,7 +171,7 @@
     <h4>Ba công trình còn lại</h4>
     <table>
       <tr><th>Công trình</th><th>Kích thước</th><th>Đặc điểm</th></tr>
-      <tr><td><b>Tháp chính (Kalan)</b> – có trong mô hình</td><td>Cao 20,50 m; dài 13,80 m; rộng 10,71 m</td><td>4 tầng, mặt bằng vuông, cửa chính hướng Đông; nơi thờ tượng vua Po Klong Garai</td></tr>
+      <tr><td><b>Tháp chính (Kalan)</b></td><td>Cao 20,50 m; dài 13,80 m; rộng 10,71 m</td><td>4 tầng, mặt bằng vuông, cửa chính hướng Đông; nơi thờ tượng vua Po Klong Garai</td></tr>
       <tr><td><b>Tháp cổng</b></td><td>Cao 8,65 m; dài 5,10 m; rộng 4,85 m</td><td>Dạng thu nhỏ của tháp chính, 2 cửa theo trục Đông – Tây</td></tr>
       <tr><td><b>Tháp lửa</b></td><td>Cao 9,31 m; dài 8,18 m; rộng 5,00 m</td><td>Ở phía Nam, mái cong hình thuyền (yên ngựa), thờ thần Lửa</td></tr>
     </table>
@@ -135,7 +190,7 @@
     <p>Lễ Katê là lễ hội lớn nhất tại tháp, diễn ra khoảng tháng 10 dương lịch và kéo dài cả tháng, nên người Chăm gọi là "tháng Katê"; lễ tưởng nhớ các vị thần, vua Po Klong Garai, Po Rome và tổ tiên. Ngoài ra còn có lễ Mở cửa tháp, lễ Chabun thờ thần Mẹ.</p>
 
     <h4>Ghi chú về mô hình</h4>
-    <p class="note">Mô phỏng phục vụ dạy học, tỉ lệ ước lượng. Mô hình 3D do giáo viên tạo bằng AI (Meshy) rồi ghép; tháp được chia thành bộ phận theo chiều cao để tháo rời. Các đồ vật bên trong được phóng to để dễ quan sát. Tượng vua Po Klong Garai (Mukhalinga), tháp cổng và tháp lửa chưa có trong mô hình.</p>
+    <p class="note">Mô phỏng phục vụ dạy học, tỉ lệ ước lượng. Mô hình 3D do giáo viên tạo bằng AI (Meshy) rồi ghép; tháp được cắt thành 14 khối theo bộ phận để tháo rời, lòng tháp được khoét rỗng để quan sát. Vị trí phù điêu tu sĩ và hoa văn mang tính minh họa. Các đồ vật bên trong được phóng to để dễ quan sát. Tượng vua Po Klong Garai (Mukhalinga), tháp cổng và tháp lửa chưa có trong mô hình.</p>
 
     <h4>Nguồn tư liệu</h4>
     <ul class="src">
@@ -149,7 +204,7 @@
   </div>
 </div>
 
-<div id="loading"><div style="font-weight:700;color:#b4532a;font-size:20px">Tháp Po Klong Garai</div><div class="track"><div id="loadbar"></div></div><div id="loadtxt" style="font-size:14px;opacity:.7">Đang tải mô hình 3D…</div></div>
+<div id="loading"><div style="font-weight:700;color:#8e3f1f;font-size:20px">Tháp Po Klong Garai</div><div class="track"><div id="loadbar"></div></div><div id="loadtxt" style="font-size:14px;color:#7b6b5d">Đang tải mô hình 3D…</div></div>
 
 <script src="app.js"></script>
 </body>
