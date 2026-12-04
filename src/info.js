@@ -1,50 +1,23 @@
 // Nội dung thông tin từng bộ phận. Số liệu lấy từ nguồn ghi ở mục "Nguồn tư liệu".
 export const PARTS = {
   de: {
-    tomtat: 'Bệ vuông đỡ cả tháp, phía trước có bậc cấp. Tượng trưng cho thế giới trần tục.',
-    ten: 'Đế tháp',
-    noidung: 'Khối nền vuông vững chắc đỡ toàn bộ tháp; phía trước có bậc cấp dẫn lên cửa chính. Theo quan niệm vũ trụ Ấn Độ giáo mà người Chăm tiếp nhận, phần đế tượng trưng cho thế giới trần tục của con người.'
+    ten: 'Đế tháp', tomtat: 'Khối gạch vuông, nhiều đường gờ, đỡ toàn bộ tháp.',
+    noidung: 'Khối nền vuông bằng gạch với nhiều đường gờ chạy quanh; phía trước có bậc cấp dẫn lên cửa chính. Theo quan niệm vũ trụ Ấn Độ giáo mà người Chăm tiếp nhận, phần đế tượng trưng cho thế giới trần tục của con người.'
   },
-  tuong_dong: {
-    tomtat: 'Cửa thật duy nhất, quay về hướng Đông. Trên cửa có phù điêu thần Shiva, khung cửa khắc bia ký.',
-    ten: 'Cửa chính – mặt Đông',
-    noidung: 'Cửa duy nhất đi vào lòng tháp, quay về hướng Đông – hướng mặt trời mọc. Phía trên cửa có phù điêu thần Shiva, khung cửa có khắc bia ký. Trước cửa là tiền sảnh, nơi đặt tượng bò thần Nandin.'
+  than: {
+    ten: 'Thân tháp', tomtat: 'Tường gạch dày, có khoang rỗng bên trong (lòng tháp).',
+    noidung: 'Thân tháp hình khối vuông, xây bằng gạch đỏ nung (mỗi viên khoảng 35 × 18 × 5 cm), xếp khít với lớp kết dính rất mỏng. Tường rất dày nên bên trong chỉ có một khoang rỗng nhỏ – lòng tháp – chạy theo trục Đông – Tây để đặt tượng thờ. Thân tháp tượng trưng cho thế giới tâm linh.'
   },
-  tuong_bac: {
-    tomtat: 'Tường gạch đỏ nung dày, mặt Bắc chỉ có cửa giả trang trí và trụ ốp.',
-    ten: 'Thân tháp – mặt Bắc',
-    noidung: 'Thân tháp xây bằng gạch đỏ nung, mỗi viên khoảng 35 × 18 × 5 cm, xếp khít với lớp kết dính rất mỏng màu nâu sẫm. Mặt Bắc chỉ có cửa giả trang trí, xung quanh là các trụ ốp và khám thờ nhỏ.'
-  },
-  tuong_nam: {
-    tomtat: 'Mặt Nam làm cửa giả – giống cửa thật nhưng không đi vào được, giúp tháp cân đối.',
-    ten: 'Thân tháp – mặt Nam',
-    noidung: 'Ba mặt Bắc, Nam, Tây đều làm cửa giả – nhìn giống cửa thật nhưng không đi vào được, giúp tháp cân đối bốn phía. Thân tháp tượng trưng cho thế giới tâm linh, nơi con người gặp gỡ thần linh.'
-  },
-  tuong_tay: {
-    tomtat: 'Mặt sau, đối diện cửa chính. Bên trong là lòng tháp nhỏ đặt tượng thờ.',
-    ten: 'Thân tháp – mặt Tây',
-    noidung: 'Mặt sau của tháp, đối diện cửa chính. Lòng tháp bên trong có mặt bằng hình chữ nhật chạy theo trục Đông – Tây. Tường gạch rất dày nên lòng tháp chỉ là một khoảng không nhỏ để đặt tượng thờ.'
-  },
-  mai1: {
-    tomtat: 'Tầng mái đầu tiên, lặp lại hình thân tháp nhưng nhỏ hơn; góc có tháp nhỏ trang trí.',
-    ten: 'Tầng mái thứ nhất',
-    noidung: 'Tháp chính có 4 tầng: thân tháp và 3 tầng mái phía trên. Tầng mái thứ nhất lặp lại hình dáng thân tháp nhưng thu nhỏ hơn, bốn góc có tháp nhỏ trang trí.'
-  },
-  mai2: {
-    tomtat: 'Các tầng mái nhỏ dần lên cao, gợi hình núi thiêng Meru – nơi ngự của thần linh.',
-    ten: 'Tầng mái thứ hai',
-    noidung: 'Các tầng mái nhỏ dần khi lên cao, lớp lớp nhô lên gợi hình núi thiêng Meru – nơi ngự của các vị thần. Phần mái tượng trưng cho thế giới thần linh.'
-  },
-  mai3: {
-    tomtat: 'Tầng mái cao và nhỏ nhất, giúp tháp vững (nặng dưới, nhẹ trên) và trông cao vút.',
-    ten: 'Tầng mái thứ ba',
-    noidung: 'Tầng mái cao nhất, nhỏ nhất. Cách thu nhỏ dần từng tầng giúp tháp vững chắc (nặng ở dưới, nhẹ ở trên) và tạo cảm giác tháp vươn cao hơn thực tế.'
-  },
-  dinh: {
-    tomtat: 'Điểm cao nhất của tháp, cách chân tháp 20,5 m, khép lại các tầng mái.',
-    ten: 'Chóp đỉnh tháp',
-    noidung: 'Khối chóp nhọn khép lại các tầng mái, là điểm cao nhất của tháp: cao 20,5 m tính từ chân tháp. Đỉnh tháp hướng lên trời, thể hiện ước vọng vươn tới cõi thần linh.'
-  },
+  mai1: { ten: 'Mái tầng 1', tomtat: 'Tầng mái lớn nhất.', noidung: 'Tháp chính có 4 tầng: thân tháp và 3 tầng mái. Mái tầng 1 lớn nhất, lặp lại hình dáng thân tháp ở dạng thu nhỏ, có tháp góc trang trí.' },
+  mai2: { ten: 'Mái tầng 2', tomtat: 'Thu nhỏ so với mái tầng 1.', noidung: 'Các tầng mái nhỏ dần khi lên cao, lớp lớp nhô lên gợi hình núi thiêng Meru – nơi ngự của các vị thần. Phần mái tượng trưng cho thế giới thần linh.' },
+  mai3: { ten: 'Mái tầng 3', tomtat: 'Tầng mái nhỏ nhất.', noidung: 'Tầng mái cao và nhỏ nhất. Cách thu nhỏ dần từng tầng giúp tháp vững chắc (nặng ở dưới, nhẹ ở trên) và tạo cảm giác tháp vươn cao.' },
+  dinh: { ten: 'Đỉnh tháp', tomtat: 'Khối đá biểu tượng Linga.', noidung: 'Chóp trên cùng khép lại các tầng mái, là điểm cao nhất của tháp (20,5 m tính từ chân tháp). Khối đá ở đỉnh mang biểu tượng Linga của thần Shiva.' },
+  cuachinh: { ten: 'Cửa chính', tomtat: 'Hướng Đông, vòm nhọn, khung đá.', noidung: 'Cửa thật duy nhất dẫn vào lòng tháp, quay về hướng Đông – hướng mặt trời mọc. Vòm cửa nhọn, khung cửa bằng đá có khắc bia ký. Trước cửa là tiền sảnh, nơi đặt tượng bò thần Nandin.' },
+  cuagia: { ten: 'Cửa giả', tomtat: 'Ba mặt Tây, Nam, Bắc.', noidung: 'Ba mặt Tây, Nam, Bắc làm cửa giả – trông giống cửa thật nhưng không đi vào được – giúp tháp cân đối cả bốn phía.' },
+  thapgoc: { ten: 'Tháp góc', tomtat: 'Các tháp trang trí nhỏ ở góc mái.', noidung: 'Các tháp nhỏ đặt ở góc thân tháp và góc từng tầng mái, là mô hình thu nhỏ của chính ngôi tháp, làm cho tháp thêm bề thế và vươn cao.' },
+  shiva: { ten: 'Phù điêu Shiva', tomtat: 'Thần Shiva sáu tay múa trên cửa chính.', noidung: 'Phía trên cửa chính có phù điêu thần Shiva sáu tay đang múa – vị thần tối cao được thờ trong tháp trước khi người Chăm thờ vua Po Klong Garai.' },
+  tusi: { ten: 'Phù điêu tu sĩ', tomtat: 'Hình tu sĩ trong tư thế cầu nguyện.', noidung: 'Hình tu sĩ trong tư thế cầu nguyện được chạm trên tường tháp, thể hiện đời sống tôn giáo của cư dân Chăm. (Vị trí trên mô hình mang tính minh họa.)' },
+  hoavan: { ten: 'Hoa văn trang trí', tomtat: 'Cánh sen, linh vật, họa tiết móc xoắn.', noidung: 'Các đường gờ, trụ ốp được trang trí bằng hoa văn cánh sen, hình linh vật và họa tiết móc xoắn – nét đặc trưng của nghệ thuật chạm gạch Chăm.' },
   long: {
     tomtat: 'Không gian nhỏ bên trong thân tháp, chạy Đông – Tây; nơi thờ tượng vua Po Klong Garai.',
     ten: 'Lòng tháp (phòng thờ)',
@@ -69,11 +42,6 @@ export const PARTS = {
     tomtat: 'Đỉnh đồi Trầu, phường Đô Vinh, Khánh Hòa (trước thuộc Ninh Thuận).',
     ten: 'Đồi Trầu',
     noidung: 'Quần thể tháp nằm trên đỉnh đồi Trầu (tiếng Chăm: Mbuen Hala), phường Đô Vinh, tỉnh Khánh Hòa (trước đây thuộc Ninh Thuận). Đền tháp Chăm thường xây trên đồi cao, cửa chính quay về hướng Đông.'
-  },
-  nguoi: {
-    tomtat: 'Đặt để so tỉ lệ: tháp cao 20,5 m, gấp khoảng 12 lần một người.',
-    ten: 'Người cao 1,65 m',
-    noidung: 'Đặt cạnh tháp để so sánh tỉ lệ: tháp chính cao 20,5 m, gấp khoảng 12 lần chiều cao một người.'
   },
   cay: {
     tomtat: 'Cây xanh minh họa cảnh quan khô nóng vùng Phan Rang.',
