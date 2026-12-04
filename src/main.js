@@ -11,7 +11,7 @@ const CZ = -0.127;                    // trục tháp trong mô hình
 const BASE_Y = -0.77;                 // mặt trên của đế = sàn lòng tháp
 const HILL_H = 7;                     // độ cao mặt bằng đỉnh đồi (m)
 const G = 4.5;                        // khe hở đều khi tháo rời (m)
-const SPREAD = 8;                     // độ dạt ra xa của cửa và tháp góc (m)
+const SPREAD = G;                     // cửa và tháp góc dạt ra đúng bằng khe hở giữa các tầng
 
 // Các khối tháp (đã cắt sẵn bằng tools/split_tower.py): id, thông tin, tầng, hướng dạt ra
 const PIECES = [
@@ -21,10 +21,10 @@ const PIECES = [
   { id: 'cuagia_tay', info: 'cuagia', level: 1, out: [0, -1] },
   { id: 'cuagia_bac', info: 'cuagia', level: 1, out: [1, 0] },
   { id: 'cuagia_nam', info: 'cuagia', level: 1, out: [-1, 0] },
-  { id: 'thapgoc_1', info: 'thapgoc', level: 1, out: [0.71, 0.71], up: 0.6 },
-  { id: 'thapgoc_2', info: 'thapgoc', level: 1, out: [-0.71, 0.71], up: 0.6 },
-  { id: 'thapgoc_3', info: 'thapgoc', level: 1, out: [0.71, -0.71], up: 0.6 },
-  { id: 'thapgoc_4', info: 'thapgoc', level: 1, out: [-0.71, -0.71], up: 0.6 },
+  { id: 'thapgoc_1', info: 'thapgoc', level: 1, out: [1, 1] },
+  { id: 'thapgoc_2', info: 'thapgoc', level: 1, out: [-1, 1] },
+  { id: 'thapgoc_3', info: 'thapgoc', level: 1, out: [1, -1] },
+  { id: 'thapgoc_4', info: 'thapgoc', level: 1, out: [-1, -1] },
   { id: 'mai1', info: 'mai1', level: 2, out: [0, 0] },
   { id: 'mai2', info: 'mai2', level: 3, out: [0, 0] },
   { id: 'mai3', info: 'mai3', level: 4, out: [0, 0] },
@@ -87,7 +87,7 @@ const interiorItems = {};
 const interior = new THREE.Group();
 const towerRoot = new THREE.Group();
 let explodeT = 0, explodeTarget = 0, popT = 0, ghost = false, labelsOn = false;
-let selected = null, selAnchor = null;
+let selected = null, selAnchor = null, selPieces = new Set();
 let platformTop = HILL_H + 0.6;
 
 // ================= Tải mô hình =================
@@ -254,7 +254,7 @@ function buildTower(geoms) {
     boxUV(g);
     const mesh = new THREE.Mesh(g, matBrick);
     mesh.castShadow = mesh.receiveShadow = true;
-    mesh.userData.part = def.info;
+    mesh.userData.part = def.info; mesh.userData.piece = def.id;
     const grp = new THREE.Group(); grp.add(mesh); towerRoot.add(grp);
     pieceObj[def.id] = { grp, mesh, def };
     clickables.push(mesh);
@@ -295,23 +295,19 @@ function buildInterior(gBo, gMam, gLinh) {
 
 // ================= Dịch chuyển: tháo rời + nhô ra khi chọn =================
 const STACK = ['de', 'than', 'mai1', 'mai2', 'mai3', 'dinh'];
-function selLevel() {
-  if (!selected) return null;
-  const i = STACK.indexOf(selected); return i >= 0 ? i : null;
-}
 function pieceOffset(def, e, pe) {
-  // tháo rời: khối nâng theo tầng, cửa/tháp góc dạt ra ngoài theo hướng của nó
-  const out = def.out, hasOut = out[0] || out[1];
-  let x = out[0] * SPREAD * e, z = out[1] * SPREAD * e, y = def.level * G * e + (def.up || 0) * G * e;
-  // nhô ra khi chọn
-  if (selected && pe > 0) {
-    const ls = selLevel();
-    if (def.info === selected && hasOut) { x += out[0] * 2.5 * pe; z += out[1] * 2.5 * pe; }
-    if (ls !== null) {
-      const l = def.level;
-      if (ls === 0) y += (l > 0 ? 2.5 : 0) * pe;
-      else if (l === ls) y += 2 * pe;
-      else if (l > ls) y += 4 * pe;
+  // tháo rời: khối nâng theo tầng (khe hở đều G); cửa và tháp góc dạt ra ngoài đúng G, ngang tầm thân tháp
+  const out = def.out;
+  let x = out[0] * SPREAD * e, z = out[1] * SPREAD * e, y = def.level * G * e;
+  // khối được bấm thì nhô lên; các khối nằm trên nó nâng theo để không chồng lên nhau
+  if (selPieces.size && pe > 0) {
+    if (selPieces.has(def.id)) {
+      y += 2.2 * pe;
+      if (out[0] || out[1]) { x += out[0] * 1.2 * pe; z += out[1] * 1.2 * pe; }
+    } else {
+      const stackSel = [...selPieces].map(id => STACK.indexOf(id)).filter(i => i >= 0);
+      if (stackSel.length && def.level > Math.min(...stackSel)) y += 4.4 * pe;
+      else if (stackSel.length && Math.min(...stackSel) === 0 && def.level >= 1) y += 2.2 * pe;
     }
   }
   return [x, y, z];
@@ -330,7 +326,7 @@ function buildLabels() {
   for (const [info, list] of Object.entries(anchors)) for (const a of list) {
     if (info === 'nen' || info === 'cay') continue;
     const el = document.createElement('button');
-    el.className = 'lbl'; el.innerHTML = `<i>${PARTS[info].so || ''}</i>${PARTS[info].ten}`;
+    el.className = 'lbl'; el.textContent = PARTS[info].ten;
     el.onclick = (ev) => { ev.stopPropagation(); select(info, a); };
     layer.appendChild(el); labelEls.push({ el, a, info });
   }
@@ -351,7 +347,7 @@ function buildPins() {
     const pin = { info, obj: pieceObj[part].grp, local: new THREE.Vector3(...p), normal: new THREE.Vector3(...n) };
     const el = document.createElement('button');
     el.className = 'pin'; el.setAttribute('aria-label', PARTS[info].ten);
-    el.innerHTML = `<span>${PARTS[info].so}</span><b>${PARTS[info].ten}</b>`;
+    el.innerHTML = `<span></span><b>${PARTS[info].ten}</b>`;
     el.onclick = (ev) => { ev.stopPropagation(); select(info, pin); };
     layer.appendChild(el); pin.el = el; pins.push(pin);
     labelAnchor(info, pin.obj, pin.local);
@@ -372,13 +368,12 @@ function updatePins() {
 }
 
 const callout = document.getElementById('callout');
-function select(info, anchor) {
+function select(info, anchor, piece) {
   if (!PARTS[info]) return;
   selected = info; popT = 0;
+  selPieces = new Set(piece ? [piece] : PIECES.filter(p => p.info === info).map(p => p.id));
   selAnchor = anchor || (anchors[info] || [])[0] || null;
   const p = PARTS[info];
-  callout.querySelector('.no').textContent = p.so || '';
-  callout.querySelector('.no').hidden = !p.so;
   callout.querySelector('h3').textContent = p.ten;
   callout.querySelector('.tt').textContent = p.tomtat;
   callout.querySelector('.more').textContent = p.noidung;
@@ -387,7 +382,7 @@ function select(info, anchor) {
   refreshMaterials();
 }
 function deselect() {
-  selected = null; selAnchor = null; callout.classList.remove('show');
+  selected = null; selAnchor = null; selPieces = new Set(); callout.classList.remove('show');
   document.querySelectorAll('.plist li').forEach(li => li.classList.remove('on'));
   refreshMaterials();
 }
@@ -395,6 +390,13 @@ callout.querySelector('.x').onclick = (e) => { e.stopPropagation(); deselect(); 
 callout.querySelector('.toggle').onclick = (e) => { e.stopPropagation(); callout.classList.toggle('open'); };
 function placeCallout() {
   if (!selected) return;
+  if (innerWidth < 600) {   // điện thoại: thẻ nhỏ nằm sát thanh công cụ, không che tháp
+    callout.style.visibility = ''; callout.classList.add('docked');
+    callout.style.left = '10px'; callout.style.top = 'auto';
+    callout.style.bottom = (document.querySelector('.dock').offsetHeight + 16) + 'px';
+    return;
+  }
+  callout.classList.remove('docked'); callout.style.bottom = '';
   const sp = selAnchor && project(selAnchor.obj, selAnchor.local);
   if (!sp) { callout.style.visibility = 'hidden'; return; }
   callout.style.visibility = '';
@@ -413,7 +415,7 @@ function placeCallout() {
 function buildList() {
   const ul = document.getElementById('plist'), ul2 = document.getElementById('plist2');
   for (const [target, ids] of [[ul, LIST.thap], [ul2, LIST.trong]]) {
-    target.innerHTML = ids.map(id => `<li data-id="${id}"><span class="n">${PARTS[id].so || '•'}</span><span class="t"><b>${PARTS[id].ten}</b><small>${PARTS[id].tomtat}</small></span></li>`).join('');
+    target.innerHTML = ids.map(id => `<li data-id="${id}"><span class="n"></span><span class="t"><b>${PARTS[id].ten}</b><small>${PARTS[id].tomtat}</small></span></li>`).join('');
   }
   document.querySelectorAll('.plist li').forEach(li => li.onclick = () => {
     const id = li.dataset.id;
@@ -447,17 +449,17 @@ canvas.addEventListener('pointerup', e => {
   }
   const h = hits[0];
   if (!h) { deselect(); return; }
-  const info = h.object.userData.part;
-  if (info === selected) { deselect(); return; }
+  const info = h.object.userData.part, piece = h.object.userData.piece;
+  if (info === selected && (!piece || selPieces.has(piece)) && selPieces.size <= 1) { deselect(); return; }
   const parent = h.object.parent;
   const local = parent.worldToLocal(h.point.clone());
-  select(info, { obj: parent, local });
+  select(info, { obj: parent, local }, piece);
 });
 
 // ================= Trong suốt =================
 function refreshMaterials() {
   for (const { mesh, def } of Object.values(pieceObj)) {
-    const keep = !ghost || def.info === selected;
+    const keep = !ghost || selPieces.has(def.id);
     mesh.material = keep ? matBrick : matGhost;
     mesh.castShadow = keep;
     mesh.renderOrder = keep ? 0 : 2;
