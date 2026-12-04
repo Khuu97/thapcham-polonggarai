@@ -1,4 +1,4 @@
-# Cắt tháp thành bộ phận sạch (có mặt cắt kín) + khoét lòng tháp, xuất GLB từng bộ phận
+# Cắt tháp thành bộ phận sạch (khối kín, mặt cắt phẳng) + khoét lòng tháp; xuất GLB từng bộ phận
 import sys, json, numpy as np, trimesh, manifold3d as mf
 SRC, OUT = sys.argv[1], sys.argv[2]
 m = trimesh.load(SRC, force='mesh')
@@ -6,58 +6,74 @@ cx = (m.bounds[0][0] + m.bounds[1][0]) / 2
 m.apply_translation([-cx, 0, 0])
 CZ, BASE = -0.127, -0.77
 CUTS = [BASE, -0.055, 0.265, 0.555, 0.74]
-NAMES = ['de', 'than', 'mai1', 'mai2', 'mai3', 'dinh']
+SLABS = ['de', 'than', 'mai1', 'mai2', 'mai3', 'dinh']
 M = mf.Manifold(mf.Mesh(vert_properties=np.asarray(m.vertices, np.float32), tri_verts=np.asarray(m.faces, np.uint32)))
-print('genus', M.genus(), 'vol', M.volume())
 def box(x0, x1, y0, y1, z0, z1):
     return mf.Manifold.cube([x1 - x0, y1 - y0, z1 - z0]).translate([x0, y0, z0])
-# lòng tháp (khoang rỗng) + lối vào từ cửa Đông
-room = box(-0.21, 0.21, BASE, CUTS[1] + 0.001, CZ - 0.26, CZ + 0.26)
-door = box(-0.05, 0.05, BASE, -0.615, CZ + 0.2, 0.9)
-M = M - room - door
-# cắt lát theo các mặt phẳng ngang
-slabs = []
+# lòng tháp + lối vào từ cửa Đông
+M = M - box(-0.21, 0.21, BASE, CUTS[1] + 0.001, CZ - 0.26, CZ + 0.26) - box(-0.05, 0.05, BASE, -0.615, CZ + 0.2, 0.9)
+# bộ phận lấy theo hộp (cửa chính, 3 cửa giả, 4 tháp góc)
+FEAT = {
+  'cuachinh':   box(-0.20, 0.20, BASE, -0.19, CZ + 0.37, 0.95),
+  'cuagia_tay': box(-0.14, 0.14, BASE, -0.25, -0.95, CZ - 0.37),
+  'cuagia_bac': box(0.37, 0.70, BASE, -0.44, CZ - 0.10, CZ + 0.10),
+  'cuagia_nam': box(-0.70, -0.37, BASE, -0.44, CZ - 0.10, CZ + 0.10),
+}
+for i, (sx, sz) in enumerate([(1, 1), (-1, 1), (1, -1), (-1, -1)]):
+    x0, x1 = sorted([sx * 0.27, sx * 0.60]); z0, z1 = sorted([CZ + sz * 0.27, CZ + sz * 0.60])
+    FEAT[f'thapgoc_{i + 1}'] = box(x0, x1, -0.33, 0.20, z0, z1)
+parts = {}
+for n, b in FEAT.items():
+    parts[n] = list((M ^ b).decompose()); M = M - b
 rest = M
-for c in CUTS:
+for c, n in zip(CUTS, SLABS):
     above, below = rest.split_by_plane((0, 1, 0), c)
-    slabs.append(below); rest = above
-slabs.append(rest)
-# slabs[0] là phần dưới BASE (đế dưới), slabs[1] BASE..c1 (thân) ...; đế = slabs[0]
-parts = {n: [] for n in NAMES}
-for i, s in enumerate(slabs):
-    parts[NAMES[i]].extend(s.decompose())
-# gom mảnh vụn: mảnh nhỏ chạm mặt cắt dưới -> về phần dưới, chạm mặt cắt trên -> về phần trên
-changed = True; it = 0
-while changed and it < 4:
-    changed = False; it += 1
-    for i, n in enumerate(NAMES):
+    if n != 'de': parts.setdefault(prev, []).extend(below.decompose())
+    else: parts['de'] = list(below.decompose())
+    prev = SLABS[SLABS.index(n) + 1] if n != 'dinh' else None
+    rest = above
+# sửa: gán lát đúng tên
+parts2 = {k: v for k, v in parts.items() if k in FEAT}
+rest = M; slab_list = []
+for c in CUTS:
+    above, below = rest.split_by_plane((0, 1, 0), c); slab_list.append(below); rest = above
+slab_list.append(rest)
+for n, s in zip(SLABS, slab_list): parts2[n] = list(s.decompose())
+parts = parts2
+# gom mảnh vụn: mảnh nhỏ chạm mặt cắt dưới -> về lát dưới, chạm mặt cắt trên -> về lát trên; mảnh nhỏ trong hộp bộ phận -> về thân
+for it in range(4):
+    moved = False
+    for n in list(parts):
         if not parts[n]: continue
-        vols = [p.volume() for p in parts[n]]; big = max(vols)
-        keep = []
+        vols = [p.volume() for p in parts[n]]; big = max(vols); keep = []
         for p, v in zip(parts[n], vols):
             if v >= big * 0.04: keep.append(p); continue
-            bb = p.bounding_box()  # (xmin,ymin,zmin,xmax,ymax,zmax)
-            lo = CUTS[i - 1] if i > 0 else None; hi = CUTS[i] if i < len(CUTS) else None
-            if lo is not None and abs(bb[1] - lo) < 1e-3: parts[NAMES[i - 1]].append(p); changed = True
-            elif hi is not None and abs(bb[4] - hi) < 1e-3: parts[NAMES[i + 1]].append(p); changed = True
-            else: keep.append(p)
+            bb = p.bounding_box()
+            if n in SLABS:
+                i = SLABS.index(n); lo = CUTS[i - 1] if i > 0 else None; hi = CUTS[i] if i < len(CUTS) else None
+                if lo is not None and abs(bb[1] - lo) < 1e-3: parts[SLABS[i - 1]].append(p); moved = True; continue
+                if hi is not None and abs(bb[4] - hi) < 1e-3: parts[SLABS[i + 1]].append(p); moved = True; continue
+                keep.append(p)
+            else:
+                parts['than' if bb[1] < CUTS[1] else 'mai1'].append(p); moved = True
         parts[n] = keep
-info = {}
-for n in NAMES:
-    pm = parts[n][0]
-    for p in parts[n][1:]: pm = pm + p
-    mm = pm.to_mesh()
-    V = np.asarray(mm.vert_properties)[:, :3]; F = np.asarray(mm.tri_verts)
+    if not moved: break
+meta = {}
+for n, lst in parts.items():
+    big = max(q.volume() for q in lst)
+    lst = [q for q in lst if q.volume() >= max(2e-4, big * 0.002)]   # bỏ mảnh li ti
+    pm = lst[0]
+    for p in lst[1:]: pm = pm + p
+    mm = pm.to_mesh(); V = np.asarray(mm.vert_properties)[:, :3]; F = np.asarray(mm.tri_verts)
     t = trimesh.Trimesh(V, F, process=True)
-    # đánh dấu mặt cắt (mặt nằm ngang trên mặt phẳng cắt) bằng màu tối hơn
-    fc = t.triangles_center; fn = t.face_normals
-    cut = np.zeros(len(F), bool)
-    for c in CUTS: cut |= (np.abs(fc[:, 1] - c) < 1e-4) & (np.abs(fn[:, 1]) > 0.99)
-    inner = (np.abs(fc[:, 0]) <= 0.2105) & (np.abs(fc[:, 2] - CZ) <= 0.2605) & (fc[:, 1] < CUTS[1] + 0.002) & (fc[:, 1] > BASE - 0.001)
-    col = np.tile([217, 139, 98, 255], (len(F), 1)).astype(np.uint8)
-    col[cut] = [150, 88, 62, 255]
+    fc, fn = t.triangles_center, t.face_normals
+    # mặt cắt: mặt phẳng nằm trên mặt phẳng cắt ngang hoặc mặt hộp -> tô sẫm
+    flat = np.zeros(len(F), bool)
+    for c in CUTS: flat |= (np.abs(fc[:, 1] - c) < 1e-4) & (np.abs(fn[:, 1]) > 0.99)
+    col = np.tile([217, 139, 98, 255], (len(F), 1)).astype(np.uint8); col[flat] = [150, 88, 62, 255]
     t.visual.face_colors = col
     t.export(f'{OUT}/{n}.glb')
-    info[n] = dict(pieces=len(parts[n]), faces=len(t.faces), bounds=t.bounds.round(3).tolist(), watertight=bool(t.is_watertight))
-    print(n, info[n])
-json.dump({'cx': float(cx), 'CZ': CZ, 'CUTS': CUTS}, open(f'{OUT}/meta.json', 'w'))
+    c = t.bounds.mean(0)
+    meta[n] = dict(center=c.round(4).tolist(), bounds=t.bounds.round(4).tolist(), faces=len(t.faces), pieces=len(lst))
+    print(n, meta[n])
+json.dump(meta, open(f'{OUT}/meta.json', 'w'), indent=1)
