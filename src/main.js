@@ -47,6 +47,9 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// Điện thoại có thể làm mất ngữ cảnh đồ họa khi chuyển ứng dụng (mất vân gạch, mặt nền đen) -> tải lại trang
+canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); }, false);
+canvas.addEventListener('webglcontextrestored', () => location.reload(), false);
 const scene = new THREE.Scene();
 scene.background = skyTexture();
 scene.fog = new THREE.Fog(0xc9d8e4, 170, 560);
