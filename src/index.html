@@ -79,6 +79,9 @@
   #callout[data-side=right]::after { left:-8px; top:var(--ay,50%); bottom:auto; transform:translateY(-50%) rotate(135deg); }
   #callout[data-side=left]::after { left:auto; right:-8px; top:var(--ay,50%); bottom:auto; transform:translateY(-50%) rotate(-45deg); }
   #callout.docked { width:auto; right:10px; }
+  #callout.side { width:300px; padding:14px 16px 10px; }
+  #callout.side::after { display:none; }
+  #callout.side h3 { font-size:17px; } #callout.side p { font-size:14.5px; }
   #callout.docked::after { display:none; }
   #callout.below::after { bottom:auto; top:-8px; transform:translateX(-50%) rotate(225deg); }
   #callout .hd { display:flex; align-items:center; gap:9px; margin-right:30px; }

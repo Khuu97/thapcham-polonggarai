@@ -401,23 +401,10 @@ function placeCallout() {
     callout.style.bottom = (document.querySelector('.dock').offsetHeight + 16) + 'px';
     return;
   }
-  callout.classList.remove('docked'); callout.style.bottom = '';
-  const sp = selAnchor && project(selAnchor.obj, selAnchor.local);
-  if (!sp) { callout.style.visibility = 'hidden'; return; }
-  callout.style.visibility = '';
-  const w = callout.offsetWidth, h = callout.offsetHeight, W = innerWidth, H = innerHeight;
-  const minL = innerWidth > 900 && !document.body.classList.contains('nolist') ? 316 : 10;
-  // đặt thẻ bên cạnh điểm bấm để không che bộ phận đang nhô lên
-  let L = sp[0] + 40, side = 'right';
-  if (L + w > W - 10) { L = sp[0] - 40 - w; side = 'left'; }
-  if (L < minL) { L = Math.min(Math.max(minL, sp[0] - w / 2), W - w - 10); side = 'top'; }
-  let T = side === 'top' ? sp[1] - h - 60 : sp[1] - h / 2;
-  T = Math.max(74, Math.min(T, H - h - 104));
-  callout.style.left = L + 'px'; callout.style.top = T + 'px';
-  callout.dataset.side = side;
-  callout.classList.remove('below');
-  callout.style.setProperty('--ay', Math.min(Math.max(16, sp[1] - T), h - 16) + 'px');
-  callout.style.setProperty('--ax', Math.min(Math.max(20, sp[0] - L), w - 20) + 'px');
+  // máy tính: thẻ cố định ở góc phải, không bao giờ che tháp ở giữa màn hình
+  callout.classList.remove('docked'); callout.classList.add('side');
+  callout.style.visibility = ''; callout.style.bottom = '';
+  callout.style.left = 'auto'; callout.style.right = '16px'; callout.style.top = '128px';
 }
 
 // Danh sách bộ phận (bảng cấu tạo)
