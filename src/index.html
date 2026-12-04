@@ -34,14 +34,18 @@
   .slider input { width:170px; accent-color:var(--brick); height:28px; }
   .hint { position:fixed; left:16px; top:92px; font-size:12.5px; opacity:.7; background:rgba(255,255,255,.7); padding:6px 10px; border-radius:10px; }
 
-  #card { position:fixed; width:340px; background:#fff; border-radius:16px; padding:16px 18px 18px; border-top:5px solid var(--brick);
-    box-shadow:0 12px 36px rgba(0,0,0,.22); opacity:0; pointer-events:none; transform:translateY(6px); transition:.18s; z-index:5; }
-  #card.show { opacity:1; pointer-events:auto; transform:none; }
-  #card h3 { margin:0 28px 8px 0; font-size:19px; color:var(--brick); }
-  #card p { margin:0; font-size:16px; line-height:1.55; }
-  #card .x, .overlay .x { position:absolute; right:10px; top:10px; width:34px; height:34px; border:0; border-radius:50%; background:#f3ebe1; font-size:18px; cursor:pointer; }
-  #card.sheet { left:10px !important; right:10px; width:auto; top:auto !important; bottom:132px; }
-
+  #callout { position:fixed; left:0; top:0; width:300px; max-width:calc(100vw - 20px); background:#fff; border-radius:14px; padding:12px 14px 10px;
+    border-top:4px solid var(--brick); box-shadow:0 10px 30px rgba(0,0,0,.25); opacity:0; pointer-events:none; transition:opacity .18s; z-index:5; }
+  #callout.show { opacity:1; pointer-events:auto; }
+  #callout::after { content:""; position:absolute; left:var(--ax,50%); bottom:-9px; width:16px; height:16px; background:#fff; transform:translateX(-50%) rotate(45deg); box-shadow:3px 3px 6px rgba(0,0,0,.08); }
+  #callout.below::after { bottom:auto; top:-9px; background:var(--brick); }
+  #callout h3 { margin:0 30px 4px 0; font-size:17px; color:var(--brick); }
+  #callout p { margin:0; font-size:15px; line-height:1.5; }
+  #callout .more { display:none; margin-top:6px; padding-top:6px; border-top:1px dashed var(--line); font-size:14.5px; }
+  #callout.open .more { display:block; }
+  #callout .toggle { margin-top:6px; border:0; background:none; color:#7a3a1c; font:600 13.5px inherit; font-family:inherit; cursor:pointer; padding:4px 0; }
+  #callout .toggle::before { content:"Xem thêm ▾"; } #callout.open .toggle::before { content:"Thu gọn ▴"; }
+  #callout .x, .overlay .x { position:absolute; right:8px; top:8px; width:30px; height:30px; border:0; border-radius:50%; background:#f3ebe1; font-size:15px; cursor:pointer; }
   .overlay { position:fixed; inset:0; background:rgba(30,20,10,.45); display:none; align-items:center; justify-content:center; z-index:10; padding:14px; }
   .overlay.show { display:flex; }
   .panel { position:relative; background:var(--paper); border-radius:18px; max-width:760px; width:100%; max-height:88vh; overflow:auto; padding:24px 26px; box-shadow:0 20px 60px rgba(0,0,0,.3); }
@@ -89,13 +93,13 @@
   <button class="b main" id="btnExplode">Tháo rời</button>
   <label class="slider">Độ tách <input id="explode" type="range" min="0" max="100" value="0"></label>
   <button class="b" id="btnInside">Xem bên trong</button>
-  <button class="b on" id="btnLabels">Nhãn</button>
+  <button class="b" id="btnLabels">Nhãn</button>
   <button class="b" id="btnHome">Góc nhìn ban đầu</button>
   <button class="b" id="btnQuality">Chất lượng</button>
 </div>
-<div class="hint">Kéo để xoay · Cuộn / chụm 2 ngón để phóng to · Bấm vào bộ phận để xem thông tin</div>
+<div class="hint">Kéo để xoay · Cuộn / chụm 2 ngón để phóng to · Bấm vào bộ phận để xem tên và thông tin</div>
 
-<div id="card"><button class="x" aria-label="Đóng">✕</button><h3></h3><p></p></div>
+<div id="callout"><button class="x" aria-label="Đóng">✕</button><h3></h3><p class="tt"></p><p class="more"></p><button class="toggle"></button></div>
 
 <div class="overlay" id="intro">
   <div class="panel">
