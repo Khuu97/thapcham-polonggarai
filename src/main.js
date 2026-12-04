@@ -69,6 +69,7 @@ scene.add(sun, sun.target);
 // ================= Vật liệu =================
 const brickTex = brickTexture();
 const matBrick = new THREE.MeshStandardMaterial({ vertexColors: true, map: brickTex, roughness: 0.92 });
+const matGlow = new THREE.MeshStandardMaterial({ vertexColors: true, map: brickTex, roughness: 0.8, emissive: 0xffa040, emissiveIntensity: 0.6 });
 const matGhost = new THREE.MeshStandardMaterial({ vertexColors: true, map: brickTex, roughness: 0.9, transparent: true, opacity: 0.22, depthWrite: false });
 const matStone = new THREE.MeshStandardMaterial({ color: 0x9a948a, roughness: 0.85 });
 const matStoneDark = new THREE.MeshStandardMaterial({ color: 0x7d776e, roughness: 0.9 });
@@ -349,11 +350,12 @@ function buildPins() {
     el.className = 'pin'; el.setAttribute('aria-label', PARTS[info].ten);
     el.innerHTML = `<span></span><b>${PARTS[info].ten}</b>`;
     el.onclick = (ev) => { ev.stopPropagation(); select(info, pin); };
-    layer.appendChild(el); pin.el = el; pins.push(pin);
+    pin.el = el; pins.push(pin);   // không hiện chấm trên tháp; chỉ dùng làm điểm gắn thẻ khi chọn từ danh sách
     labelAnchor(info, pin.obj, pin.local);
   }
 }
 function updatePins() {
+  return;
   for (const p of pins) {
     tmpV.copy(p.local); p.obj.localToWorld(tmpV);
     nW.copy(p.normal).transformDirection(p.obj.matrixWorld);
@@ -402,12 +404,16 @@ function placeCallout() {
   callout.style.visibility = '';
   const w = callout.offsetWidth, h = callout.offsetHeight, W = innerWidth, H = innerHeight;
   const minL = innerWidth > 900 && !document.body.classList.contains('nolist') ? 316 : 10;
-  let L = Math.min(Math.max(minL, sp[0] - w / 2), W - w - 10);
-  let T = sp[1] - h - 18, below = false;
-  if (T < 74) { T = sp[1] + 18; below = true; }
-  T = Math.min(T, H - h - 104);
+  // đặt thẻ bên cạnh điểm bấm để không che bộ phận đang nhô lên
+  let L = sp[0] + 40, side = 'right';
+  if (L + w > W - 10) { L = sp[0] - 40 - w; side = 'left'; }
+  if (L < minL) { L = Math.min(Math.max(minL, sp[0] - w / 2), W - w - 10); side = 'top'; }
+  let T = side === 'top' ? sp[1] - h - 60 : sp[1] - h / 2;
+  T = Math.max(74, Math.min(T, H - h - 104));
   callout.style.left = L + 'px'; callout.style.top = T + 'px';
-  callout.classList.toggle('below', below);
+  callout.dataset.side = side;
+  callout.classList.remove('below');
+  callout.style.setProperty('--ay', Math.min(Math.max(16, sp[1] - T), h - 16) + 'px');
   callout.style.setProperty('--ax', Math.min(Math.max(20, sp[0] - L), w - 20) + 'px');
 }
 
@@ -457,10 +463,13 @@ canvas.addEventListener('pointerup', e => {
 });
 
 // ================= Trong suốt =================
+const glowCache = new Map();
+function glowOf(m) { if (!glowCache.has(m)) { const g = m.clone(); g.emissive = new THREE.Color(0xffa040); g.emissiveIntensity = 0.6; glowCache.set(m, g); } return glowCache.get(m); }
 function refreshMaterials() {
+  for (const [id, m] of Object.entries(interiorItems)) { m.userData.mat ||= m.material; m.material = id === selected ? glowOf(m.userData.mat) : m.userData.mat; }
   for (const { mesh, def } of Object.values(pieceObj)) {
-    const keep = !ghost || selPieces.has(def.id);
-    mesh.material = keep ? matBrick : matGhost;
+    const sel = selPieces.has(def.id), keep = !ghost || sel;
+    mesh.material = sel ? matGlow : keep ? matBrick : matGhost;
     mesh.castShadow = keep;
     mesh.renderOrder = keep ? 0 : 2;
   }
@@ -537,6 +546,8 @@ function animate() {
     camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.t0, fly.t1, k);
     if (t >= 1) fly = null;
   }
+  matGlow.emissiveIntensity = 0.5 + 0.25 * Math.sin(performance.now() / 260);
+  for (const g of glowCache.values()) g.emissiveIntensity = matGlow.emissiveIntensity;
   controls.update();
   if (!labelsBuilt) { buildLabels(); labelsBuilt = true; }
   updateLabels(); updatePins(); placeCallout();

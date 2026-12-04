@@ -5,7 +5,7 @@ m = trimesh.load(SRC, force='mesh')
 cx = (m.bounds[0][0] + m.bounds[1][0]) / 2
 m.apply_translation([-cx, 0, 0])
 CZ, BASE = -0.127, -0.77
-CUTS = [BASE, -0.055, 0.265, 0.555, 0.74]
+CUTS = [-0.762, -0.055, 0.265, 0.555, 0.74]
 SLABS = ['de', 'than', 'mai1', 'mai2', 'mai3', 'dinh']
 M = mf.Manifold(mf.Mesh(vert_properties=np.asarray(m.vertices, np.float32), tri_verts=np.asarray(m.faces, np.uint32)))
 def box(x0, x1, y0, y1, z0, z1):
@@ -13,11 +13,12 @@ def box(x0, x1, y0, y1, z0, z1):
 # lòng tháp + lối vào từ cửa Đông
 M = M - box(-0.21, 0.21, BASE, CUTS[1] + 0.001, CZ - 0.26, CZ + 0.26) - box(-0.05, 0.05, BASE, -0.615, CZ + 0.2, 0.9)
 # bộ phận lấy theo hộp (cửa chính, 3 cửa giả, 4 tháp góc)
+# Mỗi cửa = phần thân cửa nhô ra (thấp) + phần vòm/trán cửa phía trên (chỉ lấy phần nhô ra trước gờ mái)
 FEAT = {
-  'cuachinh':   box(-0.20, 0.20, BASE, -0.19, CZ + 0.37, 0.95),
-  'cuagia_tay': box(-0.14, 0.14, BASE, -0.25, -0.95, CZ - 0.37),
-  'cuagia_bac': box(0.37, 0.70, BASE, -0.44, CZ - 0.10, CZ + 0.10),
-  'cuagia_nam': box(-0.70, -0.37, BASE, -0.44, CZ - 0.10, CZ + 0.10),
+  'cuachinh':   box(-0.21, 0.21, BASE, -0.26, CZ + 0.36, 0.95) + box(-0.21, 0.21, -0.26, -0.15, CZ + 0.415, 0.95),
+  'cuagia_tay': box(-0.15, 0.15, BASE, -0.26, -0.95, CZ - 0.36) + box(-0.15, 0.15, -0.26, -0.18, -0.95, CZ - 0.415),
+  'cuagia_bac': box(0.365, 0.70, BASE, -0.33, CZ - 0.11, CZ + 0.11),
+  'cuagia_nam': box(-0.70, -0.365, BASE, -0.33, CZ - 0.11, CZ + 0.11),
 }
 for i, (sx, sz) in enumerate([(1, 1), (-1, 1), (1, -1), (-1, -1)]):
     x0, x1 = sorted([sx * 0.27, sx * 0.60]); z0, z1 = sorted([CZ + sz * 0.27, CZ + sz * 0.60])

@@ -76,6 +76,8 @@
     box-shadow:0 14px 40px rgba(40,25,15,.25); opacity:0; pointer-events:none; transition:opacity .18s; z-index:6; }
   #callout.show { opacity:1; pointer-events:auto; }
   #callout::after { content:""; position:absolute; left:var(--ax,50%); bottom:-8px; width:14px; height:14px; background:#fff; border-right:1px solid var(--line); border-bottom:1px solid var(--line); transform:translateX(-50%) rotate(45deg); }
+  #callout[data-side=right]::after { left:-8px; top:var(--ay,50%); bottom:auto; transform:translateY(-50%) rotate(135deg); }
+  #callout[data-side=left]::after { left:auto; right:-8px; top:var(--ay,50%); bottom:auto; transform:translateY(-50%) rotate(-45deg); }
   #callout.docked { width:auto; right:10px; }
   #callout.docked::after { display:none; }
   #callout.below::after { bottom:auto; top:-8px; transform:translateX(-50%) rotate(225deg); }
